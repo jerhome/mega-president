@@ -14,6 +14,8 @@
 | **V2 — Version enrichie** | Carte des régions, pixel art, musique, institutions complètes | ≈ 70 h, plus la réalisation du pixel art | ≈ 160 h |
 | **V3 — Le beau** | Interface moderne, gueules mémorables, musique FM « chill » par écran | ≈ 117 h | ≈ 290 h |
 | **V4** | 5 électorats (ex-2.09), budget détaillé (ex-2.10) — voir [SPEC_V4.md](SPEC_V4.md) | ≈ 44 h | ≈ 335 h |
+| **V4.1** | Relecture et factorisation du code, corrections de l'audit | ≈ 27 h | ≈ 362 h |
+| **V4.2** | Fin de la factorisation, test console des V4 | ≈ 8 h | ≈ 370 h |
 
 La V0 n'est pas un prototype jetable : c'est une première tranche de la V1. Les durées détaillées ci-dessous sont plus précises que l'estimation donnée oralement (≈ 30 h pour la V0 et ≈ 80 h pour la V1).
 
@@ -246,7 +248,7 @@ Spécification validée : [SPEC_V4.md](SPEC_V4.md). Développement sur la branch
 | 4.14 | Équilibrage V4 (cibles de §3.4, 20 et 60 tours) | 5 h | ✅ |
 | 4.15 | Documentation : REGLES (V4), SIM, DECISIONS, BACKLOG | 1,5 h | ✅ |
 | 4.16 | Contrôle qualité : `make check`, budgets RAM et ROM, BlastEm PAL et NTSC, 38 colonnes, deux mandats, cohabitation forcée, sauvegarde | 2 h | ✅ (0 bloquant ; gênants corrigés avec les retouches DA, fusionnés le 15/11) |
-| 4.17 | Jalon : test console du joueur, étiquette git, release | 1 h |  |
+| 4.17 | Jalon : test console du joueur, étiquette git, release | 1 h | ✅ (étiquette v4.0 et release le 16/11 à la demande du joueur ; test console reporté en 4.2.05) |
 | 4.18 | **Voix « charabia » des personnages** (à la Sims) : **2 syllabes très accueillantes** par réplique, timbre propre à chaque personnage, lèvres synchronisées puis seuls les yeux bougent ; **voix désactivables** dans les options (choix du joueur, 15/11 ; détail DA : REVUE_DA_V3 § 7) | 10 h | ✅ (écoute du timbre : test console du joueur) |
 | 4.20 | Écran événement : réplique du ministre concerné (gueule + charabia) à la phase « Votre décision » (avis DA, REVUE_DA_V3 § 8.3) | 3 h | ✅ (nom du ministre à l\'écran : à revoir avec la DA) |
 | 4.21 | **Passe humour** de tous les textes par l'agent `vannes` (journaux, événements, lois, accroches, répliques, aides) : curseur « au-delà de Ron Gilbert, en frisant Radio Nova, avec subtilité » | 4 h | ✅ (accroches en attente du joueur) |
@@ -261,10 +263,22 @@ Après le test console de la V4. Relecture par un développeur de haut niveau (O
 |---|---|---|---|
 | 4.1.01 | Captures de référence de chaque écran (ROM de démo) et comparaison automatique avant/après | 2 h | ✅ (outils prêts ; références à générer une fois les écrans stabilisés) |
 | 4.1.02 | Audit du code (Opus) : doublons, sûreté mémoire, pile, PAL/NTSC, sauvegarde, cas limites ; rapport classé | 3 h | ✅ ([AUDIT_V4_1.md](AUDIT_V4_1.md)) |
-| 4.1.03 | Factorisation (AUDIT_V4_1 § 6, lots U1-U3 et E1-E6) : StrBuf, widgets, kit d'écran, migration des écrans | 14 h | 🔄 (U1-U3, E1-E4 faits ; E5-E6 après le test console) |
-| 4.1.04 | Corrections de l'audit (lots R1-R3, U4) : C1, C2, vignettes manquantes, sauvegarde, horloges, code mort ; second mandat : une loi en attente ne peut pas être reproposée (décision du joueur, 16/11) | 7 h | ✅ (R1, R2 cœur, R3, U4 sur v4.1-dev ; fin de R2 avec E6) |
-| 4.1.05 | Mesures (lot R4) et optimisations simples en C (P3, P4, R6 `-Os`) si un écran rame | 2,5 h | ✅ (mesures complètes, hémicycle 20-25 → 9-10 ms, écrans en -Os : -54 Ko ; destitution : gel de 4-6 images à la défense, à traiter après le test console) |
-| 4.1.06 | Contrôle qualité, comparaison des captures, test console, release | 2 h |  |
+| 4.1.03 | Factorisation (AUDIT_V4_1 § 6, lots U1-U3 et E1-E3) : StrBuf, widgets, kit d'écran, migration des écrans | 10,5 h | ✅ (E4-E6 passés en V4.2) |
+| 4.1.04 | Corrections de l'audit (lots R1-R3, U4) : C1, C2, vignettes manquantes, sauvegarde, horloges, code mort ; second mandat : une loi en attente ne peut pas être reproposée (décision du joueur, 16/11) | 7 h | ✅ (fin de R2 avec E6, en V4.2) |
+| 4.1.05 | Mesures (lot R4) et optimisations simples en C (P3, P4, R6 `-Os`) si un écran rame | 2,5 h | ✅ (hémicycle 20-25 → 9-10 ms, écrans en -Os : -54 Ko ; mesures du titre, des options et de la destitution après la release, en V4.2) |
+| 4.1.06 | Contrôle qualité, comparaison des captures, test console, release | 2 h | ✅ (QA v4.1-pre : 0 bloquant, PAL et NTSC ; étiquette v4.1 et release « Latest » le 16/11 ; test console reporté en 4.2.05) |
+
+## V4.2 — Fin de la factorisation et test console des V4 (≈ 8 h)
+
+Développement sur `v4.2-dev` (part de v4.1-dev). Les releases v4.0 et v4.1 sont sorties le 16/11 sans test console.
+
+| # | Tâche | Durée | État |
+|---|---|---|---|
+| 4.2.01 | E4 : referendum, impeach, end, scores migrés (StrBuf, kit) ; mesures R4 du titre avec sauvegarde, des options et de la destitution (démos 28-29) | 2 h | ✅ (fusionné dans v4.1-dev après la release v4.1) |
+| 4.2.02 | E5 : event (C1, M12), campaign, election ; E6 : options, budget (cache P3, aide sans redessin, Sénat) et fin de R2 (`budget_seen`, `opinion_prev`, instantané du rapport) ; scr_elec | 3,5 h |  |
+| 4.2.03 | Destitution : gel de 4-6 images à la validation de la défense (redessin partiel) ; `scr_budget.c:319` déborde en colonne 40 ; contrôle à l'écran des textes longs signalés par check_cols | 1 h |  |
+| 4.2.04 | Revue DA des redessins nets (E1-E6) et captures de référence `tests/shots_ref/` | 0,5 h |  |
+| 4.2.05 | Test console du joueur (V4 et suite, liste TEST_CONSOLE_V4.md), QA complète, étiquette v4.2, release | 1 h |  |
 
 ## Questions ouvertes
 
