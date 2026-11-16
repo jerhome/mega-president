@@ -1,5 +1,7 @@
 # Point de reprise (16/11, soir)
 
+> **16/11 soir — état le plus récent :** releases **v4.0** et **v4.1 (Latest)** publiées sur GitHub (v4.1 = code de v4.1-pre + version affichée v4.1, sans E4 ni R4). Le joueur teste la v4.1 sur console. BACKLOG : V4 et V4.1 closes, **V4.2** créée avec le reste (E5/E6, destitution, colonne 40 du budget, revue DA, test console). Non fait, en attente d'accord : `main` en avance rapide sur v4.1 + push, branche `v4.2-dev`, suppression du worktree `.claude/worktrees/agent-ad76217fe880c2508` (déjà fusionné), commit local du backlog sur v4.1-dev non poussé. Ne rien lancer avant les retours du test console.
+
 À lire en premier après un `/clear`. Puis recréer la tâche planifiée de suivi (mémoire feedback-suivi-planifie).
 
 ## Branches
