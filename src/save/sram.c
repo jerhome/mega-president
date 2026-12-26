@@ -41,6 +41,22 @@ u8 sram_tagline_next(u8 n)
     return i;
 }
 
+u8 sram_intro_voice_next(u8 n)
+{
+    u8 state, last;
+
+    SRAM_enable();
+    state = (u8)(SRAM_readByte(SRAM_INTRO_OFFSET) * 5 + 57);   // période 256, quel que soit l'état lu
+    last = SRAM_readByte(SRAM_INTRO_OFFSET + 1);
+    if (last >= n)
+        last = 0;   // SRAM vierge
+    last = (u8)((last + 1 + ((state >> 4) * (n - 1) >> 4)) % n);
+    SRAM_writeByte(SRAM_INTRO_OFFSET, state);
+    SRAM_writeByte(SRAM_INTRO_OFFSET + 1, last);
+    SRAM_disable();
+    return last;
+}
+
 u8 sram_settings_load(void)
 {
     u8 buf[SETTINGS_BLOB_SIZE];

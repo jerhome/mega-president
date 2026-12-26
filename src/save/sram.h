@@ -17,8 +17,13 @@ void sram_scores_save(const ScoreBoard *b);
 #define SRAM_TAGLINE_OFFSET 254
 u8 sram_tagline_next(u8 n);
 
+// Voix « For sure ! » : tire un indice (0..n-1, n >= 2), jamais le même deux fois de suite.
+// L'état du tirage est gardé en SRAM : à l'allumage, la console n'a aucune source de hasard.
+#define SRAM_INTRO_OFFSET 252      // 252 : état du tirage, 253 : dernier indice
+u8 sram_intro_voice_next(u8 n);
+
 // Réglages de l'écran Options (save/settings.h) : 16 octets de 224 à 239.
-// Les octets 169-223 et 240-253 restent libres ; l'octet 254 n'est pas touché.
+// Les octets 169-223 et 240-251 restent libres ; l'octet 254 n'est pas touché.
 #define SRAM_SETTINGS_OFFSET 224
 // Lit les réglages (SRAM vierge ou corrompue : défauts) ; renvoie le code de
 // settings_deserialize. N'applique rien (voir settings_apply_all).

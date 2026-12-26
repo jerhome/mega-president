@@ -12,4 +12,6 @@ WAV sfx_event "sfx/sfx_event.wav" XGM2
 WAV sfx_win "sfx/sfx_win.wav" XGM2
 WAV sfx_lose "sfx/sfx_lose.wav" XGM2
 // Voix « For sure ! » (tools/voice/make_voice.py) : canal PCM 3 de XGM2.
-WAV snd_forsure "sfx/forsure.wav" XGM2
+WAV snd_forsure_a "sfx/forsure_a.wav" XGM2
+WAV snd_forsure_b "sfx/forsure_b.wav" XGM2
+WAV snd_forsure_c "sfx/forsure_c.wav" XGM2

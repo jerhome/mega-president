@@ -1,5 +1,6 @@
 #include "audio/voice.h"
 #include "snd_audio.h"
+#include "save/sram.h"
 #include "audio/voice_chb_data.h"
 #include "ui/ui_art_gueules.h"   // GUEULE_COUNT seulement (la table est sous garde)
 
@@ -9,8 +10,16 @@ _Static_assert(CHB_COUNT == GUEULE_COUNT, "banques du charabia : une par gueule 
 // pas le Z80 juste après le lancement (il n'a pas encore pris la commande en
 // compte et répondrait « arrêté », ce qui coupait la voix dès la 1re image).
 #define VOICE_RATE_HZ   13300
-#define VOICE_TICKS     ((u32)sizeof(snd_forsure) * 300 / VOICE_RATE_HZ + 30)
+#define VOICE_TICKS(len) ((u32)(len) * 300 / VOICE_RATE_HZ + 30)
 #define VOICE_PRIO      15
+
+// Trois voix pour « For sure ! », une tirée au sort par allumage.
+static const struct { const u8 *data; u32 len; } s_intro[] = {
+    { snd_forsure_a, sizeof(snd_forsure_a) },
+    { snd_forsure_b, sizeof(snd_forsure_b) },
+    { snd_forsure_c, sizeof(snd_forsure_c) },
+};
+#define INTRO_COUNT (sizeof(s_intro) / sizeof(s_intro[0]))
 
 static bool s_done;     // la voix a déjà été lancée depuis l'allumage
 static bool s_active;   // lecture en cours
@@ -29,9 +38,10 @@ void voice_set_enabled(bool on)
 // Le pilote XGM2 est chargé une fois pour toutes par sfx_init / music_init (jamais rechargé ici).
 static bool voice_start(void)
 {
-    if (!XGM2_playPCMEx(snd_forsure, sizeof(snd_forsure), SOUND_PCM_CH3, VOICE_PRIO, FALSE, FALSE))
+    u8 k = sram_intro_voice_next(INTRO_COUNT);
+    if (!XGM2_playPCMEx(s_intro[k].data, s_intro[k].len, SOUND_PCM_CH3, VOICE_PRIO, FALSE, FALSE))
         return FALSE;
-    s_end = getTick() + VOICE_TICKS;
+    s_end = getTick() + VOICE_TICKS(s_intro[k].len);
     s_active = TRUE;
     return TRUE;
 }
