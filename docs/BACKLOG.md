@@ -280,6 +280,19 @@ Développement sur `v4.2-dev` (part de v4.1-dev). Les releases v4.0 et v4.1 sont
 | 4.2.04 | Revue DA des redessins nets (E1-E6) et captures de référence `tests/shots_ref/` | 0,5 h |  |
 | 4.2.05 | Test console du joueur (V4 et suite, liste TEST_CONSOLE_V4.md), QA complète, étiquette v4.2, release | 1 h |  |
 
+## V4.1.1 — Retours du test console de la v4.1 (≈ 4 h)
+
+Part de l'étiquette v4.1, sans la tâche 4.2.01 (déjà codée, livrée avec la V4.2). La V4.2 garde son contenu.
+
+| # | Tâche | Durée | État |
+|---|---|---|---|
+| 4.1.1.01 | Voix des personnages : 2 syllabes plus longues (≈ 0,6 s) et plus fortes, 200 ms après le bruitage ; la musique baisse de 10 dB pendant la réplique | 1,5 h | ✅ |
+| 4.1.1.02 | « For sure ! » : trois voix d'homme en anglais, tirées au sort à l'allumage (choix du joueur) | 0,5 h | ✅ |
+| 4.1.1.03 | Budget : en tête du menu quand il est à voter, annoncé une fois par an | 0,5 h | ✅ |
+| 4.1.1.04 | Tableau de bord : titre « Électorats » et rappel « C détail » | 0,5 h | ✅ |
+| 4.1.1.05 | Retours de l'essai 2 : « Proposer une loi » grisée si aucune loi n'est possible, libellés du budget sans abréviation, phrase d'introduction sur l'écran des électorats | 0,5 h | ✅ |
+| 4.1.1.06 | Essai du joueur sur console (essais 2 et 3 du 26/12 : tout validé ; partie entière non jouée), étiquette v4.1.1, release | 1 h | ✅ |
+
 ## Questions ouvertes
 
 - ~~Licence du dépôt public~~ → MIT.

@@ -66,7 +66,8 @@ def main():
         for name in SFX:
             f.write('WAV sfx_%s "sfx/sfx_%s.wav" XGM2\n' % (name, name))
         f.write('// Voix « For sure ! » (tools/voice/make_voice.py) : canal PCM 3 de XGM2.\n')
-        f.write('WAV snd_forsure "sfx/forsure.wav" XGM2\n')
+        for x in 'abc':
+            f.write('WAV snd_forsure_%s "sfx/forsure_%s.wav" XGM2\n' % (x, x))
 
     with open(os.path.join(ROOT, 'src', 'audio', 'music_tracks.h'), 'w') as f:
         f.write('// Généré par tools/music/make_music.py : ne pas modifier à la main.\n')

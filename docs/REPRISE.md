@@ -1,6 +1,6 @@
-# Point de reprise (16/11, soir)
+# Point de reprise (26/12)
 
-> **16/11 soir — état le plus récent :** releases **v4.0** et **v4.1 (Latest)** publiées sur GitHub (v4.1 = code de v4.1-pre + version affichée v4.1, sans E4 ni R4). Le joueur teste la v4.1 sur console. BACKLOG : V4 et V4.1 closes, **V4.2** créée avec le reste (E5/E6, destitution, colonne 40 du budget, revue DA, test console). Non fait, en attente d'accord : `main` en avance rapide sur v4.1 + push, branche `v4.2-dev`, suppression du worktree `.claude/worktrees/agent-ad76217fe880c2508` (déjà fusionné), commit local du backlog sur v4.1-dev non poussé. Ne rien lancer avant les retours du test console.
+> **26/12 — état le plus récent :** release **v4.1.1** publiée (retours du test console de la v4.1 : voix audibles, « For sure ! » par trois voix d'homme, budget annoncé et en tête du menu, électorats plus clairs, « Proposer une loi » grisée si impossible). Elle part de l'étiquette v4.1, sans la tâche 4.2.01 ; le joueur l'a validée sur console, sauf une partie entière, pas encore jouée. `main` = v4.1.1 + tâche 4.2.01 + outils utilisables sur Mac. **V4.2** : contenu inchangé (BACKLOG), à commencer seulement quand le joueur le demande, sur `v4.2-dev` à partir de `main`. Un défaut trouvé d'ici là : v4.1.2. Tout ce qui suit date du 16/11.
 
 À lire en premier après un `/clear`. Puis recréer la tâche planifiée de suivi (mémoire feedback-suivi-planifie).
 

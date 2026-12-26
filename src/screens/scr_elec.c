@@ -77,7 +77,7 @@ static void draw_row(u8 e)
 {
     const Country *c = &g_game.country;
     char buf[16];
-    u16 y = 5 + e * 2;
+    u16 y = 6 + e * 2;
     s16 o = c->opinion[e];
     s8 t = elec_trend(c, e);
     UiStyle vs = o >= 500 ? UI_STYLE_HIGHLIGHT : UI_STYLE_ALERT;
@@ -96,8 +96,8 @@ static void draw_row(u8 e)
 static void draw_rows(void)
 {
     for (u8 e = 0; e < ELEC_COUNT; e++) {
-        ui_select_bar_clear(1, 5 + e * 2, 38);
-        if (e == sel) ui_select_bar(1, 5 + e * 2, 38);
+        ui_select_bar_clear(1, 6 + e * 2, 38);
+        if (e == sel) ui_select_bar(1, 6 + e * 2, 38);
         draw_row(e);
     }
 }
@@ -183,6 +183,7 @@ static void elec_draw(void)
         dirty = FALSE;
         draw_header();
         ui_window(0, 3, 40, 25);
+        ui_text_draw(1, 4, "Qui vous soutient, groupe par groupe :", UI_STYLE_TEXT);
         ui_separator(1, 15, 38);
         draw_rows();
         detail_dirty = TRUE;

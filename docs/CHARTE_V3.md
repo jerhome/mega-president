@@ -141,8 +141,8 @@ clignote doucement.
 ## 7. Mises en page (3.05)
 
 - **Tableau de bord** : bandeau (date du tour, ★ CP) ; fenêtre des indicateurs
-  (icône, libellé atténué, jauge, valeur à droite ; popularité et électorats, filet,
-  économie, filet, 6 piliers, tension, scandale, défiance) avec le médaillon à droite ;
+  (icône, libellé atténué, jauge, valeur à droite ; popularité, rubrique
+  « Électorats » (C détail) sur 3 lignes, économie, 6 piliers, tension, scandale, défiance, sans filet) avec le médaillon à droite ;
   fenêtre des actions (5 lignes, barre de sélection).
 - **Journal** : bandeau illustré, date en or, filet ; la une coule autour de la photo
   (texte sur 27 colonnes à côté, 38 en dessous) ; rubriques dorées suivies d'un filet ;

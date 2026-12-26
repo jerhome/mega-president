@@ -80,11 +80,11 @@ Les jeunes haussent les épaules.
 ## TXT_BL_0_NOM
 Social, retraites
 ## TXT_BL_1_NOM
-Éducation, rech.
+École, recherche
 ## TXT_BL_2_NOM
 Sécurité, défense
 ## TXT_BL_3_NOM
-Transition, rés.
+Climat, énergie
 ## TXT_BL_4_NOM
 Impôts ménages
 ## TXT_BL_5_NOM

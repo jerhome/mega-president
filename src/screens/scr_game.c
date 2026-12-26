@@ -30,8 +30,9 @@ s16 g_report_snap[3 + PIL_TOTAL + 1];
 
 // Tour (+1) où le joueur a déjà vu l'écran du budget : renseigné par scr_budget.c.
 u8 g_budget_seen;
+static u8 budget_told;      // année (+1) dont le budget a déjà été annoncé
 
-typedef enum { M_MENU, M_LAWS, M_VOTE, M_ASSEMBLY, M_CONFIRM, M_RESULT } Mode;
+typedef enum { M_MENU, M_LAWS, M_VOTE, M_ASSEMBLY, M_CONFIRM, M_RESULT, M_NOTICE } Mode;
 typedef enum { C_FORCE, C_DISSOLVE, C_QUIT } ConfirmKind;
 typedef enum { R_TV, R_FORCE, R_DISSOLVE } ResultKind;
 // Actions du menu principal
@@ -125,6 +126,13 @@ static void page_begin(const char *title)
 
 // --- Tableau de bord -----------------------------------------------------------------
 
+static u8 any_law_proposable(void)
+{
+    for (u16 i = 0; i < LOI_COUNT; i++)
+        if (law_can_propose(&g_game.country, (u8)i) == LAW_OK) return 1;
+    return 0;
+}
+
 static u8 any_law_forceable(void)
 {
     for (u16 i = 0; i < LOI_COUNT; i++)
@@ -181,7 +189,12 @@ static void menu_build(void)
 
     menu_n = 0;
     menu_dis = 0;
-    menu_add(A_LAW, "Proposer une loi", TRUE);
+    // Le budget à traiter passe en tête : ailleurs, il fallait faire défiler pour le voir.
+    if (sim_budget_due(c))
+        menu_add(A_BUDGET, "Présenter le budget", TRUE);
+    else if (!sim_cohabitation(c) && c->budget_done && sim_budget_amended_line(c))
+        menu_add(A_BUDGET, "Budget amendé : lecture définitive", TRUE);
+    menu_add(A_LAW, "Proposer une loi", any_law_proposable());
     menu_add(A_FORCE, "Forcer une loi (49.3)", any_law_forceable());
     sb_init(&sb, tv_label, sizeof tv_label);
     sb_str(&sb, "Intervention télévisée (");
@@ -200,10 +213,6 @@ static void menu_build(void)
         menu_add(A_DISSOLVE, "Dissoudre l’Assemblée", TRUE);
     if (sim_cohabitation(c))
         menu_add(A_BUDGET, txt[TXT_BUD_TITRE_GOUV], TRUE);
-    else if (sim_budget_due(c) && !c->budget_done)
-        menu_add(A_BUDGET, "Présenter le budget", TRUE);
-    else if (c->budget_done && sim_budget_amended_line(c))
-        menu_add(A_BUDGET, "Budget amendé : lecture définitive", TRUE);
     if (game_is_monthly())
         menu_add(A_END, budget_blocking() ? "Fin du mois (budget d’abord)" : "Fin du mois", TRUE);
     else
@@ -239,24 +248,25 @@ static void menu_build(void)
 #define MED_W 10
 #define MED_H 12
 
-// Cinq électorats sur deux lignes (3 + 2, cellules de 8 colonnes : « Pop 52 » + flèche de
-// tendance). Libellés atténués, valeurs entières, rouge si l'électorat est sous les 50 %.
-// La seconde ligne rappelle le détail (touche C).
+// Cinq électorats : une ligne de titre qui rappelle le détail (touche C), puis deux lignes
+// (3 + 2, cellules de 8 colonnes : « Pop 52 » + flèche de tendance). Libellés atténués,
+// valeurs entières, rouge si l'électorat est sous les 50 %.
 static void draw_electorates(u16 y)
 {
     char b[14];
     const Country *c = &g_game.country;
+    ui_text_draw(3, y, "Électorats", UI_STYLE_HIGHLIGHT);
+    ui_icon_draw(18, y, UI_ICON_BTN_C);
+    ui_text_draw(20, y, "détail", UI_STYLE_TEXT);
     for (u16 e = 0; e < ELEC_COUNT; e++) {
         u16 x = 3 + (e % 3) * 8;
-        u16 row = y + e / 3;
+        u16 row = y + 1 + e / 3;
         s16 o = c->opinion[e];
         x += ui_text_draw(x, row, elec_txt((u8)e, ET_ABR), UI_STYLE_DIM) + 1;
         ui_format_number(b, (o + 5) / 10, 0);
         x += ui_text_draw(x, row, b, o >= 500 ? UI_STYLE_TEXT : UI_STYLE_ALERT);
         elec_trend_icon(x, row, elec_trend(c, (u8)e));
     }
-    ui_icon_draw(19, y + 1, UI_ICON_BTN_C);
-    ui_text_draw(21, y + 1, "détail", UI_STYLE_DIM);
 }
 
 // Colonne du médaillon : portrait du PM (ou du PM de cohabitation), nom, majorité, CP.
@@ -325,15 +335,14 @@ static void draw_menu_full(void)
     ui_stat_row(4, &(UiStatRow){ UI_ICON_POPULARITY, "Popularité", pop, 1, " %", pop, 1000,
                 UI_GAUGE_GOLD, pop >= 500 ? UI_STYLE_HIGHLIGHT : UI_STYLE_ALERT, DASH_X_END });
     draw_electorates(5);
-    ui_stat_row(7, &(UiStatRow){ UI_ICON_GROWTH, "Croissance", c->growth, 2, " %",
+    ui_stat_row(8, &(UiStatRow){ UI_ICON_GROWTH, "Croissance", c->growth, 2, " %",
                 c->growth - GROWTH_MIN, GROWTH_MAX - GROWTH_MIN,
                 c->growth >= 0 ? UI_GAUGE_POSITIVE : UI_GAUGE_NEGATIVE,
                 c->growth >= 0 ? UI_STYLE_TEXT : UI_STYLE_ALERT, DASH_X_END });
-    ui_stat_row(8, &(UiStatRow){ UI_ICON_UNEMPLOYMENT, "Chômage", c->unemployment, 2, " %",
+    ui_stat_row(9, &(UiStatRow){ UI_ICON_UNEMPLOYMENT, "Chômage", c->unemployment, 2, " %",
                 c->unemployment, UNEMP_MAX, UI_GAUGE_NEUTRAL, UI_STYLE_TEXT, DASH_X_END });
-    ui_stat_row(9, &(UiStatRow){ UI_ICON_DEBT, "Dette", c->debt, 1, " %", c->debt, DEBT_MAX,
+    ui_stat_row(10, &(UiStatRow){ UI_ICON_DEBT, "Dette", c->debt, 1, " %", c->debt, DEBT_MAX,
                 UI_GAUGE_GOLD, UI_STYLE_TEXT, DASH_X_END });
-    ui_separator(1, 10, DASH_X_END - 1);
     for (u16 i = 0; i < PIL_TOTAL; i++)
         ui_stat_row(11 + i, &(UiStatRow){ pillar_icons[i], pillar_name((u8)i, TRUE), c->pillars[i], 1, "",
                     c->pillars[i], PILLAR_MAX, UI_GAUGE_POSITIVE,
@@ -581,6 +590,7 @@ static void update_confirm(void)
         return;
     }
     if (confirm_kind == C_QUIT) {
+        budget_told = 0;   // une autre partie peut être reprise la même année
         game_save_and_quit();
     } else if (confirm_kind == C_FORCE) {
         if (sim_force_law(&g_game.country, last_law) == LAW_OK) {
@@ -864,6 +874,7 @@ static void game_init(void)
     if (g_game.country.turn == 0) {   // nouvelle partie ou 2nd mandat
         g_budget_seen = 0;
         g_opinion_prev_ok = 0;
+        budget_told = 0;
     }
     menu_sel = 0;
     menu_top = 0;
@@ -873,8 +884,27 @@ static void game_init(void)
     mode_dirty = TRUE;
 }
 
+// Une fois par an, au moment du budget : où le trouver, et ce qu'on risque à l'oublier.
+static void budget_notice(void)
+{
+    const Country *c = &g_game.country;
+    u8 year = (u8)(sim_year(c) + 1);
+    if (!sim_budget_due(c) || budget_told == year) return;
+    budget_told = year;
+    ui_msgbox_open("C’est l’heure du budget",
+                   "Présentez-le en haut du menu. Sans budget voté avant la fin de l’année, "
+                   "les dépenses reculent d’un cran.", NULL, 0);
+    mode = M_NOTICE;
+}
+
 static void game_update(void)
 {
+    if (mode == M_NOTICE) {
+        if (ui_msgbox_update() < 0) return;
+        ui_msgbox_close();
+        set_mode_quiet(M_MENU);
+        return;
+    }
     if (mode != M_CONFIRM && (input_pressed() & INPUT_C)) {
         if (mode == M_MENU) screen_change(SCREEN_ELEC);   // détail des électorats
         else help_open(SCREEN_GAME);                      // aide
@@ -896,11 +926,11 @@ static void game_draw(void)
     if (mode_dirty) {
         mode_dirty = FALSE;
         switch (mode) {
-        case M_MENU: draw_menu_full(); break;
+        case M_MENU: draw_menu_full(); budget_notice(); break;
         case M_LAWS: draw_laws_full(); break;
         case M_VOTE: draw_vote_full(); break;
         case M_RESULT: draw_result_full(); break;
-        case M_CONFIRM: break;
+        case M_CONFIRM: case M_NOTICE: break;
         default: draw_assembly_full(); break;
         }
     }

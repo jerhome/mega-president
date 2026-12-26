@@ -39,6 +39,10 @@ OS = 4                    # suréchantillonnage interne
 FS = OUT_RATE * OS        # 26 600 Hz
 BLOCK = 256               # XGM2 : échantillons alignés et de longueur multiple de 256
 N_INIT, N_FIN = 4, 4
+# v4.1.1 (essai console) : répliques inaudibles sous la musique. Blocs ajoutés à chaque
+# syllabe (attaque, finale) et niveau moyen visé après écrêtage doux (pleine échelle = 1).
+LONGER = (2, 4)
+TARGET_RMS = 0.36
 
 # --- Phonétique --------------------------------------------------------------------
 # Formants (F1, F2, F3, F4) d'une voix d'homme ; voyelles du français.
@@ -401,7 +405,7 @@ def build_voice(name):
     sylls = []
     for idx, s in enumerate(init + fin):
         final = idx >= N_INIT
-        nblk = p["blk"][1 if final else 0]
+        nblk = p["blk"][1 if final else 0] + LONGER[1 if final else 0]
         f0mul = 1.0 + 0.04 * rng.sym()
         o, c_ms, v_ms = synth_syllable(p, s, nblk * BLOCK, final, rng, f0mul)
         sylls.append(dict(syl=s, final=final, nblk=nblk, data=o, c_ms=c_ms, v_ms=v_ms))
@@ -411,9 +415,18 @@ def build_voice(name):
         sy["data"] = [d[0]] + [d[i] + 0.6 * (d[i] - d[i - 1]) for i in range(1, len(d))]
     peak = max(max(abs(x) for x in sy["data"]) for sy in sylls)
     rms = math.sqrt(sum(x * x for sy in sylls for x in sy["data"]) / sum(len(sy["data"]) for sy in sylls))
-    gain = min(0.88 / peak, 0.26 / max(rms, 1e-9))
+    # Écrêtage doux (tanh) : monte le niveau moyen sans dépasser la crête de 0,88.
+    lo, hi = 0.5 / peak, 12.0 / max(rms, 1e-9)
+    count = sum(len(sy["data"]) for sy in sylls)
+    for _ in range(40):
+        gain = (lo + hi) / 2
+        level = 0.88 * math.sqrt(sum(math.tanh(x * gain) ** 2 for sy in sylls for x in sy["data"]) / count)
+        if level < TARGET_RMS:
+            lo = gain
+        else:
+            hi = gain
     for sy in sylls:
-        d = [x * gain for x in sy["data"]]
+        d = [0.88 * math.tanh(x * gain) for x in sy["data"]]
         k = min(20, len(d))
         for i in range(k):                 # pas de clic aux bords
             d[i] *= i / k
@@ -456,7 +469,7 @@ def generate():
          "#define CHB_RATE_HZ %d" % OUT_RATE, "",
          "// off, nblk : position et longueur en blocs de 256 octets ; c_ms : fin de la consonne ;",
          "// v_ms : fin de la voyelle ; flags : 1 consonne labiale, 2 voyelle fermée.",
-         "typedef struct { u8 off, nblk, c_ms, v_ms, flags; } ChbSyl;",
+         "typedef struct { u8 off, nblk; u16 c_ms, v_ms; u8 flags; } ChbSyl;",
          "typedef struct { const u8 *data; u8 gap_ms; ChbSyl syl[CHB_INIT + CHB_FIN]; } ChbVoice;", "",
          "static const ChbVoice chb_voices[CHB_COUNT] = {"]
     total = 0
