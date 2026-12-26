@@ -128,9 +128,9 @@ const char *const txt[TXT_COUNT] = {
     "Les jeunes y croient, c'est rare.", // TXT_ELEC_4_HAUT
     "Les jeunes haussent les épaules.", // TXT_ELEC_4_BAS
     "Social, retraites", // TXT_BL_0_NOM
-    "Éducation, rech.", // TXT_BL_1_NOM
+    "École, recherche", // TXT_BL_1_NOM
     "Sécurité, défense", // TXT_BL_2_NOM
-    "Transition, rés.", // TXT_BL_3_NOM
+    "Climat, énergie", // TXT_BL_3_NOM
     "Impôts ménages", // TXT_BL_4_NOM
     "Impôts sociétés", // TXT_BL_5_NOM
     "Social et retraites", // TXT_BL_0_LONG

@@ -276,7 +276,8 @@ Part de l'étiquette v4.1, sans la tâche 4.2.01 (déjà codée, livrée avec la
 | 4.1.1.02 | « For sure ! » : trois voix d'homme en anglais, tirées au sort à l'allumage (choix du joueur) | 0,5 h | ✅ |
 | 4.1.1.03 | Budget : en tête du menu quand il est à voter, annoncé une fois par an | 0,5 h | ✅ |
 | 4.1.1.04 | Tableau de bord : titre « Électorats » et rappel « C détail » | 0,5 h | ✅ |
-| 4.1.1.05 | Essai du joueur, étiquette v4.1.1, release | 1 h |  |
+| 4.1.1.05 | Retours de l'essai 2 : « Proposer une loi » grisée si aucune loi n'est possible, libellés du budget sans abréviation, phrase d'introduction sur l'écran des électorats | 0,5 h | ✅ |
+| 4.1.1.06 | Essai du joueur, étiquette v4.1.1, release | 1 h |  |
 
 ## Questions ouvertes
 

@@ -126,6 +126,13 @@ static void page_begin(const char *title)
 
 // --- Tableau de bord -----------------------------------------------------------------
 
+static u8 any_law_proposable(void)
+{
+    for (u16 i = 0; i < LOI_COUNT; i++)
+        if (law_can_propose(&g_game.country, (u8)i) == LAW_OK) return 1;
+    return 0;
+}
+
 static u8 any_law_forceable(void)
 {
     for (u16 i = 0; i < LOI_COUNT; i++)
@@ -187,7 +194,7 @@ static void menu_build(void)
         menu_add(A_BUDGET, "Présenter le budget", TRUE);
     else if (!sim_cohabitation(c) && c->budget_done && sim_budget_amended_line(c))
         menu_add(A_BUDGET, "Budget amendé : lecture définitive", TRUE);
-    menu_add(A_LAW, "Proposer une loi", TRUE);
+    menu_add(A_LAW, "Proposer une loi", any_law_proposable());
     menu_add(A_FORCE, "Forcer une loi (49.3)", any_law_forceable());
     sb_init(&sb, tv_label, sizeof tv_label);
     sb_str(&sb, "Intervention télévisée (");
