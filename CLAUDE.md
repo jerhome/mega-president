@@ -21,6 +21,8 @@ Le joueur parle français : documents, textes du jeu et rapports en français.
 | `python3 tools/shots_compare.py [--tol N]` | Compare `out/shots` à `tests/shots_ref/` pixel par pixel, image de différence dans `out/shots_diff/` ; `--update` copie les captures en référence |
 | `./tools/status.sh` | Ressources système |
 
+Sur Mac : `make blastem` une fois, puis `tools/shots.sh` lance BlastEm dans un conteneur (`tools/shots/Dockerfile`). Comparaison des captures sans PIL ni ImageMagick : `docker run --rm -v "$PWD":/src -w /src mega-president-shots python3 tools/shots_compare.py`. `make run` reste réservé à Linux/WSLg.
+
 Capture de l'écran de l'émulateur (vérification visuelle) :
 `xwd -id $(xwininfo -root -tree | grep 'MEGA PRESIDENT' | awk '{print $1}') -silent | convert xwd:- capture.png`
 BlastEm doit tourner sans OpenGL (`gl off` dans sa config) : sous WSLg, le réglage vsync d'OpenGL ouvre une boîte d'erreur.

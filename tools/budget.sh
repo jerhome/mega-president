@@ -12,7 +12,7 @@ fail=0
 
 [ -f "$ROM" ] && [ -f "$SYM" ] || { echo "❌ ROM absente : lancer make d'abord"; exit 1; }
 
-rom=$(stat -c %s "$ROM")
+rom=$(($(wc -c < "$ROM")))   # wc : même commande sous Linux et macOS
 if [ "$rom" -le "$ROM_MAX" ]; then s=✅; else s=❌; fail=1; fi
 printf '%s ROM          : %4d Ko / %d Ko\n' "$s" $((rom / 1024)) $((ROM_MAX / 1024))
 

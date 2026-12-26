@@ -6,6 +6,7 @@
 #                  (BlastEm tourne en temps réel : 1 s = 50 ou 60 images). Défaut : "3"
 #     -n           NTSC (défaut : PAL)
 #     -k           ne pas recompiler (réutilise out/demo_<n>_<script>.bin s'il existe)
+#     -p           ROM de mesure (make rom-perf : M, L, E, P en bas à droite)
 #     -o DIR       dossier de sortie (défaut : out/shots)
 #   Exemples :  tools/shots.sh -t "2 4" 11 3 12
 #               tools/shots.sh -t "6" "1:w15 S w6 A"
@@ -15,14 +16,17 @@
 #
 # Méthode : un serveur Xvfb privé par exécution (aucune autre fenêtre ne peut
 # polluer la capture), capture par identifiant de fenêtre (xwd -id), arrêt par PID.
+# Sur Mac, les ROM sont compilées normalement, puis BlastEm (Linux) et les captures
+# tournent dans un conteneur (tools/shots/Dockerfile, construit au besoin).
 cd "$(dirname "$0")/.." || exit 1
 
-INSTANTS="3"; REGION=E; BUILD=1; OUT=out/shots
-while getopts "t:nko:" o; do
+PERF=0; INSTANTS="3"; REGION=E; BUILD=1; OUT=out/shots
+while getopts "t:nkpo:" o; do
     case $o in
         t) INSTANTS=$OPTARG ;;
         n) REGION=U ;;
         k) BUILD=0 ;;
+        p) PERF=1 ;;
         o) OUT=$OPTARG ;;
         *) exit 2 ;;
     esac
@@ -34,6 +38,35 @@ BLASTEM=tools/blastem64-0.6.2/blastem
 [ -x "$BLASTEM" ] || { echo "BlastEm absent : make blastem" >&2; exit 1; }
 mkdir -p "$OUT" out
 [ "$REGION" = U ] && SUF=_ntsc || SUF=""
+
+# ROM d'une démo : renseigne demo, tag et rom, et compile si nécessaire
+prepare() {
+    demo=${1%%:*}
+    script=""; [ "$1" != "$demo" ] && script=${1#*:}
+    tag=$(printf '%s' "$script" | tr -c 'A-Za-z0-9' '_')
+    pre=demo; [ "$PERF" = 1 ] && pre=perf
+    rom="out/${pre}_${demo}${tag:+_$tag}.bin"
+    if [ "$BUILD" = 1 ] || [ ! -f "$rom" ]; then
+        make -s rom-$pre DEMO="$demo" SCRIPT="$script" >/dev/null 2>&1 || { echo "échec compilation démo $demo" >&2; return 1; }
+        cp out/$pre.bin "$rom"
+    fi
+}
+
+if [ "$(uname -s)" = Darwin ]; then
+    case $OUT in /*|*..*) echo "-o : dossier relatif au dépôt attendu" >&2; exit 2 ;; esac
+    status=0; ready=()
+    for spec in "$@"; do
+        if prepare "$spec"; then ready+=("$spec"); else status=1; fi
+    done
+    [ ${#ready[@]} -gt 0 ] || exit 1
+    docker build -q -t mega-president-shots tools/shots >/dev/null || exit 1
+    opts=(-k -t "$INSTANTS" -o "$OUT")
+    [ "$REGION" = U ] && opts+=(-n)
+    [ "$PERF" = 1 ] && opts+=(-p)
+    docker run --rm --init -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/src -w /src \
+        mega-president-shots tools/shots.sh "${opts[@]}" "${ready[@]}" || status=1
+    exit $status
+fi
 
 XPID=""; BPID=""
 cleanup() {
@@ -58,14 +91,7 @@ export DISPLAY=:$D SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy
 
 status=0
 for spec in "$@"; do
-    demo=${spec%%:*}
-    script=""; [ "$spec" != "$demo" ] && script=${spec#*:}
-    tag=$(printf '%s' "$script" | tr -c 'A-Za-z0-9' '_')
-    rom="out/demo_${demo}${tag:+_$tag}.bin"
-    if [ "$BUILD" = 1 ] || [ ! -f "$rom" ]; then
-        make -s rom-demo DEMO="$demo" SCRIPT="$script" >/dev/null 2>&1 || { echo "échec compilation démo $demo" >&2; status=1; continue; }
-        cp out/demo.bin "$rom"
-    fi
+    prepare "$spec" || { status=1; continue; }
     "$BLASTEM" -r $REGION "$rom" >/dev/null 2>&1 &
     BPID=$!
     t0=$(date +%s.%N)
