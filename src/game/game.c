@@ -244,6 +244,7 @@ void game_turn_label(u8 turn, char *buf)
 //   16 budget en cohabitation, 17 budget amendé par le Sénat, 18 électorats,
 //   19 titre avec sauvegarde d'une ancienne version,
 //   20 / 21 événements V4 EHPAD / marche pour le climat,
+//   30 tableau de bord au 4e trimestre (annonce du budget),
 //   26 compte rendu de fin de trimestre, 27 début du second mandat.
 static void dbg_opinion(Country *c, s16 v)
 {
@@ -280,6 +281,10 @@ void game_debug_jump(void)
         break;
     case 12:   // tableau de bord (Assemblée, carte, intervention télévisée au script)
         c->turn = 2;
+        screen_change(SCREEN_GAME);
+        break;
+    case 30:   // tableau de bord au 4e trimestre : annonce du budget (4.1.1)
+        c->turn = 3;
         screen_change(SCREEN_GAME);
         break;
     case 13: case 15:   // événement au texte long (13) ou court (15)

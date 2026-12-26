@@ -78,7 +78,7 @@ Catégories exclusives, par âge pour les non-actifs et par classe pour les acti
 - le **budget** voté (§ 7) et le « sérieux budgétaire », surtout apprécié des cadres ;
 - les **effets immédiats** des lois et des événements, qui visent des électorats précis (la réforme des retraites fâche surtout les retraités).
 
-Le tableau de bord affiche les 5 valeurs en entiers, colorées selon la tendance. Le bouton C ouvre le détail (jauges, variation, phrase de contexte).
+Le tableau de bord affiche les 5 valeurs en entiers, sous le titre « Électorats », colorées selon la tendance. Le bouton C ouvre le détail (jauges, variation, phrase de contexte).
 
 Les électorats pèsent aussi dans les **législatives** et le renouvellement du Sénat : on regarde l'électorat-cœur de l'orientation (gauche : Pop et Jeu ; centre : Moy et Ret ; droite : Cad et Ret), avec la popularité.
 

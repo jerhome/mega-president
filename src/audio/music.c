@@ -46,6 +46,34 @@ static bool s_vol_pending;           // à réappliquer à la fin du fondu en co
 static const u8 s_vol_fm[5]  = { 0, 31, 46, 61, 100 };
 static const u8 s_vol_psg[5] = { 0, 13, 35, 61, 100 };
 
+// Pendant une réplique (charabia), la musique baisse d'environ 10 dB : mêmes valeurs qu'un
+// ou deux crans plus bas. À 25 %, elle ne couvre déjà plus la voix : volume inchangé.
+static const u8 s_duck_fm[5]  = { 0, 31, 31, 39, 46 };
+static const u8 s_duck_psg[5] = { 0, 13, 13, 25, 35 };
+#define DUCK_STEPS 16                // remontée : une marche par image (≈ 0,3 s)
+static u8 s_cran = 4;                // réglage « Musique » en cours
+static u8 s_duck;                    // 0 : volume du réglage ... DUCK_STEPS : baissée
+
+static u8 ducked(u8 full, u8 low)
+{
+    return (u8)(full - (u16)(full - low) * s_duck / DUCK_STEPS);
+}
+
+static void apply_volume(void)
+{
+    XGM2_setFMVolume(ducked(s_fm, s_duck_fm[s_cran]));
+    XGM2_setPSGVolume(ducked(s_psg, s_duck_psg[s_cran]));
+}
+
+static void duck_update(void)
+{
+    u8 d = voice_talking() ? DUCK_STEPS : (s_duck ? s_duck - 1 : 0);
+    if (d == s_duck) return;
+    s_duck = d;
+    if (XGM2_isProcessingFade()) s_vol_pending = TRUE;   // le fondu réécrirait son volume
+    else apply_volume();
+}
+
 static u16 ms_to_frames(u16 ms)
 {
     return (u16)(((u32)ms * (IS_PAL_SYSTEM ? 50 : 60)) / 1000);
@@ -145,22 +173,22 @@ void music_set_volume(u8 cran)
         music_set_enabled(FALSE);
         return;
     }
+    s_cran = cran;
     s_fm = s_vol_fm[cran];
     s_psg = s_vol_psg[cran];
     // Mémorisés par XGM2 (fondus d'entrée et nouveaux morceaux les reprennent).
-    XGM2_setFMVolume(s_fm);
-    XGM2_setPSGVolume(s_psg);
+    apply_volume();
     s_vol_pending = XGM2_isProcessingFade();
     music_set_enabled(TRUE);
 }
 
 void music_update(void)
 {
+    duck_update();
     if (s_vol_pending && !XGM2_isProcessingFade()) {
         // La dernière image d'un fondu a réécrit son volume cible : on remet le réglage.
         s_vol_pending = FALSE;
-        XGM2_setFMVolume(s_fm);
-        XGM2_setPSGVolume(s_psg);
+        apply_volume();
     }
     if (!s_fading) {
         // Morceau mis en attente pendant la voix de démarrage

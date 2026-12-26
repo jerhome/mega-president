@@ -266,6 +266,18 @@ Après le test console de la V4. Relecture par un développeur de haut niveau (O
 | 4.1.05 | Mesures (lot R4) et optimisations simples en C (P3, P4, R6 `-Os`) si un écran rame | 2,5 h | ✅ (mesures, hémicycle 20-25 → 9-10 ms, écrans en -Os : -54 Ko) |
 | 4.1.06 | Contrôle qualité, comparaison des captures, test console, release | 2 h |  |
 
+## V4.1.1 — Retours du test console de la v4.1 (≈ 4 h)
+
+Part de l'étiquette v4.1, sans la tâche 4.2.01 (déjà codée, livrée avec la V4.2). La V4.2 garde son contenu.
+
+| # | Tâche | Durée | État |
+|---|---|---|---|
+| 4.1.1.01 | Voix des personnages : 2 syllabes plus longues (≈ 0,6 s) et plus fortes, 200 ms après le bruitage ; la musique baisse de 10 dB pendant la réplique | 1,5 h | ✅ |
+| 4.1.1.02 | « For sure ! » : voix d'homme en anglais (choix du joueur entre trois voix) | 0,5 h | 🔄 voix provisoire |
+| 4.1.1.03 | Budget : en tête du menu quand il est à voter, annoncé une fois par an | 0,5 h | ✅ |
+| 4.1.1.04 | Tableau de bord : titre « Électorats » et rappel « C détail » | 0,5 h | ✅ |
+| 4.1.1.05 | Essai du joueur, étiquette v4.1.1, release | 1 h |  |
+
 ## Questions ouvertes
 
 - ~~Licence du dépôt public~~ → MIT.

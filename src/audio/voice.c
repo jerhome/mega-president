@@ -61,8 +61,10 @@ bool voice_busy(void)
 
 #define CHB_SYL_MS(sy)   ((u16)((u32)(sy)->nblk * 256 * 1000 / CHB_RATE_HZ))
 #define MS_TO_TICKS(ms)  ((u32)(ms) * 3 / 10)
+// Avant la 1re syllabe : le bruitage de validation finit, la musique baisse (music.c).
+#define CHB_LEAD_MS      200
 
-enum { CH_IDLE = 0, CH_SYL1, CH_GAP, CH_SYL2 };
+enum { CH_IDLE = 0, CH_WAIT, CH_SYL1, CH_GAP, CH_SYL2 };
 
 static struct {
     u8 phase;
@@ -111,7 +113,8 @@ bool voice_say(u16 gueule)
     }
     s_last_pair = pair;
     ch.voice = (u8)gueule;
-    ch_play(0);
+    ch.phase = CH_WAIT;
+    ch.t0 = getTick();
     return TRUE;
 }
 
@@ -135,7 +138,7 @@ u8 voice_mouth(void)
     const ChbSyl *sy;
     u32 e;
 
-    if (ch.phase == CH_IDLE || ch.phase == CH_GAP)
+    if (ch.phase == CH_IDLE || ch.phase == CH_WAIT || ch.phase == CH_GAP)
         return 0;
     v = &chb_voices[ch.voice];
     sy = &v->syl[ch.syl[ch.phase == CH_SYL2]];
@@ -160,7 +163,10 @@ void voice_update(void)
     }
     v = &chb_voices[ch.voice];
     dt = getTick() - ch.t0;
-    if (ch.phase == CH_SYL1) {
+    if (ch.phase == CH_WAIT) {
+        if (dt >= MS_TO_TICKS(CHB_LEAD_MS))
+            ch_play(0);
+    } else if (ch.phase == CH_SYL1) {
         if (dt >= MS_TO_TICKS(CHB_SYL_MS(&v->syl[ch.syl[0]]))) {
             ch.phase = CH_GAP;
             ch.t0 = getTick();

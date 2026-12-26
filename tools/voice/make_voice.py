@@ -1,26 +1,20 @@
 #!/usr/bin/env python3
-"""Génère res/sfx/forsure.wav (8 bits non signé, mono, 13400 Hz) pour le driver Z80 PCM de SGDK.
+"""Génère res/sfx/forsure.wav (8 bits non signé, mono, 13400 Hz) pour le driver PCM XGM2.
 
-Voix : synthèse Windows SAPI (voix française lisant « For sure! », accent assumé),
-appelée via powershell.exe. Aucune voix réelle n'est imitée.
-Usage : python3 tools/voice/make_voice.py [texte]
-Sans argument, on réutilise tools/voice/raw.wav (versionné) s'il existe ;
-avec un texte, la synthèse est relancée.
+Voix (4.1.1) : homme, en anglais, synthèse Piper (https://github.com/OHF-Voice/piper1-gpl) avec
+un modèle dont les enregistrements sont dans le domaine public (rhasspy/piper-voices, en_US).
+Aucune personnalité n'est imitée. Pour refaire la source :
+  echo "For sure!" | python -m piper -m en_US-<voix>-medium.onnx --length-scale 1.25 -f raw.wav
+Usage : python3 tools/voice/make_voice.py [source.wav [sortie.wav]]
+Sans argument : tools/voice/raw.wav (versionné) -> res/sfx/forsure.wav.
 """
-import os, struct, subprocess, sys, wave
+import os, struct, sys, wave
 
 RATE = 13400                      # = SOUND_PCM_RATE_13400
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-RAW = os.path.join(HERE, "raw.wav")
-OUT = os.path.join(ROOT, "res", "sfx", "forsure.wav")
-TEXT = sys.argv[1] if len(sys.argv) > 1 else "For sure!"
-
-def synth():
-    ps1 = subprocess.check_output(["wslpath", "-w", os.path.join(HERE, "say.ps1")]).decode().strip()
-    out = subprocess.check_output(["wslpath", "-w", RAW]).decode().strip()
-    subprocess.check_call(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                           "-File", ps1, "-Text", TEXT, "-Out", out])
+RAW = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "raw.wav")
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "res", "sfx", "forsure.wav")
 
 def read(path):
     with wave.open(path, "rb") as w:
@@ -55,8 +49,6 @@ def trim(v, thr=0.03):
     return v[max(0, a - 100):min(len(v), b + 100)]
 
 def main():
-    if not os.path.exists(RAW) or len(sys.argv) > 1:
-        synth()
     v, sr = read(RAW)
     v = resample(v, sr, RATE)
     v = trim(v)
@@ -70,7 +62,7 @@ def main():
     n256 = (len(v) + 255) // 256 * 256  # longueur multiple de 256 exigée par le driver
     v += [0.0] * (n256 - len(v))
     pcm = bytes(max(0, min(255, int(round(x)) + 128)) for x in v)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
     with wave.open(OUT, "wb") as w:
         w.setnchannels(1); w.setsampwidth(1); w.setframerate(RATE)
         w.writeframes(pcm)
