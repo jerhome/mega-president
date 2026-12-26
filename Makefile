@@ -118,7 +118,7 @@ $(BLASTEM):
 	mkdir -p tools
 	curl -sSfL https://www.retrodev.com/blastem/blastem64-$(BLASTEM_VER).tar.gz | tar xz -C tools
 	# WSLg ne gère pas le réglage vsync d'OpenGL : rendu SDL sans OpenGL
-	sed -i 's/^\tgl on/\tgl off/' $(BLASTEM_DIR)/default.cfg
+	sed -i.bak 's/^\tgl on/\tgl off/' $(BLASTEM_DIR)/default.cfg && rm $(BLASTEM_DIR)/default.cfg.bak
 
 $(TEST_BIN): $(CONTENT_GEN) $(SIM_SRC) $(TEST_SRC) $(wildcard src/sim/*.h) $(wildcard src/save/*.h) $(wildcard src/game/*.h) $(wildcard tests/*.h)
 	mkdir -p $(dir $@)
